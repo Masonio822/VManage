@@ -1,0 +1,2 @@
+# Keep line endings consistent (LF) so Prettier and Git agree on every machine.
+* text=auto eol=lf
