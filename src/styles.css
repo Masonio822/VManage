@@ -1,0 +1,2163 @@
+/*
+ * App-wide styles. FullCalendar brings its own CSS for the calendar grid, so
+ * this file only covers our layout and the parts we build ourselves.
+ */
+
+:root {
+  --color-bg: #f5f7fa;
+  --color-surface: #ffffff;
+  --color-text: #1f2933;
+  --color-muted: #616e7c;
+  --color-accent: #1971c2;
+  --color-border: #d9e2ec;
+  --radius: 10px;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.app-header {
+  padding: 1.25rem 2rem;
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.tagline {
+  margin: 0.25rem 0 0;
+  opacity: 0.9;
+}
+
+/* Calendar on the left, details on the right. Stacks on narrow screens. */
+.app-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 1.5rem;
+  padding: 1.5rem 2rem;
+}
+
+@media (max-width: 900px) {
+  .app-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.calendar-panel,
+.details-panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 1rem;
+}
+
+.details-panel h2 {
+  margin-top: 0;
+}
+
+.details-meta {
+  margin: 0.25rem 0;
+  color: var(--color-muted);
+}
+
+.details-empty {
+  color: var(--color-muted);
+}
+
+/* Make events look clickable, since they are. */
+.fc-event {
+  cursor: pointer;
+}
+
+/* Header layout: title on the left, backup buttons on the right. */
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.header-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.button {
+  font: inherit;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid rgb(255 255 255 / 60%);
+  border-radius: 6px;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: rgb(255 255 255 / 15%);
+}
+
+.button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/*
+ * Status message. It floats at the bottom of the screen like a toast, so the
+ * page doesn't jump around when a message appears or clears itself.
+ */
+.status {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  margin: 0;
+  padding: 0.7rem 1.2rem;
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 15%);
+  max-width: calc(100vw - 2rem);
+}
+
+.status:empty {
+  display: none;
+}
+
+.status[data-kind='success'] {
+  background: #ebfbee;
+  color: #2b8a3e;
+}
+
+.status[data-kind='error'] {
+  background: #fff5f5;
+  color: #c92a2a;
+}
+
+/* The "+ Add event" button stands out from the outline buttons beside it. */
+.button-light {
+  background: #fff;
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.button-light:hover {
+  background: #e7f1fb;
+}
+
+/* Buttons used on white backgrounds (the details panel and the form). */
+.button-primary,
+.button-secondary,
+.button-danger {
+  font: inherit;
+  padding: 0.45rem 1rem;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.button-primary {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.button-primary:hover {
+  background: #1864ab;
+}
+
+.button-secondary {
+  background: #fff;
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+.button-secondary:hover {
+  background: var(--color-bg);
+}
+
+.button-danger {
+  background: #fff;
+  border-color: #ffc9c9;
+  color: #c92a2a;
+}
+
+.button-danger:hover {
+  background: #fff5f5;
+}
+
+.button-primary:focus-visible,
+.button-secondary:focus-visible,
+.button-danger:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.details-description {
+  white-space: pre-wrap; /* Keep line breaks people typed. */
+}
+
+.details-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.hint {
+  margin: 0 2rem 1.5rem;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+/* ---- Pop-up forms (events and volunteers) ---- */
+
+.form-dialog {
+  width: min(560px, calc(100vw - 2rem));
+  padding: 1.5rem;
+  border: none;
+  border-radius: var(--radius);
+  box-shadow: 0 20px 50px rgb(0 0 0 / 25%);
+}
+
+/* Dims the page behind the pop-up. */
+.form-dialog::backdrop {
+  background: rgb(15 23 42 / 45%);
+}
+
+.form-dialog h2 {
+  margin: 0 0 1rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-bottom: 0.9rem;
+  flex: 1;
+}
+
+.field > span {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.field em {
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+.field input,
+.field select,
+.field textarea {
+  font: inherit;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--color-text);
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -1px;
+}
+
+.field [aria-invalid='true'] {
+  border-color: #e03131;
+}
+
+.field-row {
+  display: flex;
+  gap: 1rem;
+}
+
+.field-small {
+  flex: 0 0 9rem;
+}
+
+@media (max-width: 520px) {
+  .field-row {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .field-small {
+    flex: 1;
+  }
+}
+
+.field-error {
+  color: #c92a2a;
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.field-error:empty {
+  display: none;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+/* Anything with the hidden attribute stays hidden, even if a class sets display. */
+[hidden] {
+  display: none !important;
+}
+
+/* ---- Header title with the menu button ---- */
+
+.header-title {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* The ☰ button: three bars drawn with spans. */
+.menu-button {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 44px;
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid rgb(255 255 255 / 60%);
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.menu-button span {
+  display: block;
+  height: 2px;
+  border-radius: 2px;
+  background: #fff;
+}
+
+.menu-button:hover {
+  background: rgb(255 255 255 / 15%);
+}
+
+.menu-button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* ---- Slide-out menu ---- */
+
+.side-menu {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 30;
+  width: 260px;
+  padding: 1.25rem 1rem;
+  background: var(--color-surface);
+  box-shadow: 4px 0 24px rgb(0 0 0 / 15%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  /* Parked just off the left edge until opened. */
+  transform: translateX(-105%);
+  transition: transform 0.2s ease;
+}
+
+.side-menu.is-open {
+  transform: translateX(0);
+}
+
+.side-menu-title {
+  margin: 0 0 0.75rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.side-menu-link {
+  padding: 0.7rem 0.75rem;
+  border-radius: 8px;
+  color: var(--color-text);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.side-menu-link:hover {
+  background: var(--color-bg);
+}
+
+.side-menu-link[aria-current='page'] {
+  background: #e7f1fb;
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.side-menu-link:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+/* Dims the page behind the open menu. */
+.menu-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: rgb(15 23 42 / 40%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.menu-overlay.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Skip the sliding for people who've asked their computer for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .side-menu,
+  .menu-overlay {
+    transition: none;
+  }
+}
+
+/* ---- Volunteers page ---- */
+
+.volunteers-page {
+  padding: 1.5rem 2rem 2rem;
+}
+
+.page-subtitle {
+  margin: 0 0 1rem;
+  color: var(--color-muted);
+}
+
+/* As many columns as fit, each at least 260px wide. */
+.volunteer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.25rem;
+}
+
+.volunteer-card {
+  /* The card is a <button>, so undo the browser's button look first. */
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  transition: box-shadow 0.15s ease;
+}
+
+.volunteer-card:hover {
+  box-shadow: 0 6px 18px rgb(0 0 0 / 8%);
+  border-color: #a5c8ec;
+}
+
+.volunteer-card:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.volunteer-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.volunteer-avatar {
+  flex: 0 0 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+/* Lets long emails wrap instead of stretching the card. */
+.volunteer-name-block {
+  min-width: 0;
+}
+
+.volunteer-name {
+  margin: 0 0 0.2rem;
+  font-size: 1.1rem;
+}
+
+.volunteer-contact {
+  display: block;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+a.volunteer-contact:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.volunteer-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skill-tag {
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: #e7f1fb;
+  color: #1864ab;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.skill-tag-empty {
+  background: var(--color-bg);
+  color: var(--color-muted);
+}
+
+/* Three numbers across the bottom of the card. */
+.volunteer-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: auto 0 0;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--color-border);
+  text-align: center;
+}
+
+.volunteer-stat {
+  display: flex;
+  flex-direction: column-reverse; /* Number on top, label underneath. */
+}
+
+.stat-value {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.stat-label {
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+.volunteers-empty {
+  color: var(--color-muted);
+}
+
+/* ---- Volunteer details pop-up ---- */
+
+/* No position here: an open modal dialog is already fixed in place, which also
+   lets the close button sit in its corner. */
+.volunteer-details-dialog {
+  width: min(600px, calc(100vw - 2rem));
+}
+
+.volunteer-details-dialog .volunteer-stats {
+  margin: 1.25rem 0 0;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* Edit and close buttons, side by side in the pop-up's top-right corner. */
+.dialog-corner-actions {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: flex;
+  gap: 0.25rem;
+}
+
+.dialog-icon-button {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-muted);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* The × character looks small next to the pencil, so it gets a bigger size. */
+.dialog-close {
+  font-size: 1.6rem;
+}
+
+.dialog-icon-button:hover {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+/* The trash button is red so nobody clicks it by accident. */
+.dialog-delete {
+  display: grid;
+  place-items: center;
+  color: #e03131;
+}
+
+.dialog-delete:hover {
+  background: #fff5f5;
+  color: #c92a2a;
+}
+
+.dialog-icon-button:focus-visible {
+  outline: 2px solid var(--color-accent);
+}
+
+.details-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-right: 7.5rem; /* Room for the edit, delete, and close buttons. */
+}
+
+.volunteer-avatar-large {
+  flex-basis: 72px;
+  height: 72px;
+  font-size: 1.5rem;
+}
+
+.details-header .volunteer-name {
+  font-size: 1.4rem;
+}
+
+.details-subheading {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-muted);
+}
+
+/* The collapsible event list. */
+.history {
+  margin-top: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.history-toggle {
+  padding: 0.75rem 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.history-toggle:hover {
+  background: var(--color-bg);
+}
+
+.history-toggle:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+.history[open] .history-toggle {
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 8px 8px 0 0;
+}
+
+/* Long histories scroll inside the box instead of making the pop-up huge. */
+.history-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.history-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.7rem 1rem;
+}
+
+.history-item + .history-item {
+  border-top: 1px solid var(--color-border);
+}
+
+.history-title {
+  margin: 0 0 0.15rem;
+  font-weight: 600;
+}
+
+.history-meta {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.history-badge {
+  flex-shrink: 0;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.history-badge-upcoming {
+  background: #e7f1fb;
+  color: #1864ab;
+}
+
+.history-empty {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  color: var(--color-muted);
+}
+
+/* ---- Confirm pop-up ---- */
+
+.confirm-dialog {
+  width: min(420px, calc(100vw - 2rem));
+}
+
+.confirm-dialog h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.2rem;
+}
+
+.confirm-message {
+  margin: 0 0 1.25rem;
+  color: var(--color-muted);
+}
+
+/* Solid red button for "yes, delete it". */
+.button-danger-solid {
+  font: inherit;
+  padding: 0.45rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: #e03131;
+  color: #fff;
+  cursor: pointer;
+}
+
+.button-danger-solid:hover {
+  background: #c92a2a;
+}
+
+.button-danger-solid:focus-visible {
+  outline: 2px solid #e03131;
+  outline-offset: 2px;
+}
+
+/* ---- Messages page ---- */
+
+/* Unread count next to "Messages" in the side menu. */
+.menu-badge {
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: #e03131;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.details-message-button {
+  margin-top: 0.6rem;
+  padding: 0.3rem 1.1rem;
+}
+
+.messages-page {
+  padding: 1.5rem 2rem 2rem;
+}
+
+/* Two panels side by side, filling most of the screen height. */
+.messenger {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  height: calc(100vh - 160px);
+  min-height: 420px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.conversation-panel {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--color-border);
+  min-height: 0;
+}
+
+.conversation-search {
+  padding: 0.9rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.conversation-search input {
+  width: 100%;
+  font: inherit;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-bg);
+}
+
+.conversation-search input:focus {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -1px;
+}
+
+.conversation-list {
+  flex: 1;
+  margin: 0;
+  padding: 0.4rem;
+  list-style: none;
+  overflow-y: auto;
+}
+
+.conversation-button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.6rem;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.conversation-button:hover {
+  background: var(--color-bg);
+}
+
+.conversation-button[aria-current='true'] {
+  background: #e7f1fb;
+}
+
+.conversation-button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+/* Lets long names and previews get cut off with "..." instead of overflowing. */
+.conversation-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.conversation-name,
+.preview-text {
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Preview text shrinks (with "...") but the time next to it never does. */
+.conversation-preview {
+  display: flex;
+  gap: 0.3rem;
+  margin: 0;
+}
+
+.preview-time {
+  flex-shrink: 0;
+}
+
+.conversation-name {
+  font-weight: 500;
+}
+
+.conversation-preview {
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+/* Unread conversations are bold, like Instagram. */
+.is-unread .conversation-name,
+.is-unread .conversation-preview {
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.unread-dot {
+  flex: 0 0 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.conversation-empty {
+  padding: 1rem;
+  color: var(--color-muted);
+}
+
+.volunteer-avatar-small {
+  flex-basis: 40px;
+  height: 40px;
+  font-size: 0.9rem;
+}
+
+.chat-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.chat-empty {
+  margin: auto;
+  text-align: center;
+  color: var(--color-muted);
+  padding: 2rem;
+}
+
+.chat-empty-icon {
+  font-size: 2.5rem;
+}
+
+.chat-empty-title {
+  margin: 0.5rem 0 0.25rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.chat-empty-text {
+  margin: 0;
+}
+
+.chat-view {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.chat-header-name {
+  margin: 0;
+  font-weight: 700;
+}
+
+.chat-header-contact {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+/* The scrolling list of bubbles. */
+.chat-thread {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem;
+  overflow-y: auto;
+}
+
+.chat-day,
+.chat-start {
+  align-self: center;
+  margin: 0.75rem 0 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.chat-start {
+  margin: auto 0;
+}
+
+.bubble {
+  max-width: 70%;
+  padding: 0.55rem 0.9rem;
+  border-radius: 20px;
+  line-height: 1.35;
+  white-space: pre-wrap; /* Keep line breaks typed with Shift+Enter. */
+  overflow-wrap: anywhere;
+}
+
+/* Our messages on the right in blue, theirs on the left in gray. */
+.bubble-mine {
+  align-self: flex-end;
+  background: var(--color-accent);
+  color: #fff;
+  border-bottom-right-radius: 6px;
+}
+
+.bubble-theirs {
+  align-self: flex-start;
+  background: #edf0f3;
+  color: var(--color-text);
+  border-bottom-left-radius: 6px;
+}
+
+.chat-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  margin: 0.75rem 1rem 0;
+  padding: 0.35rem 0.35rem 0.35rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 24px;
+}
+
+.chat-composer:focus-within {
+  border-color: var(--color-accent);
+}
+
+.chat-composer textarea {
+  flex: 1;
+  max-height: 120px;
+  padding: 0.45rem 0;
+  border: none;
+  background: transparent;
+  font: inherit;
+  resize: none;
+  outline: none;
+}
+
+.chat-send {
+  padding: 0.45rem 1rem;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-accent);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.chat-send:hover {
+  background: #e7f1fb;
+}
+
+.chat-send:focus-visible {
+  outline: 2px solid var(--color-accent);
+}
+
+.chat-error {
+  margin: 0.3rem 1.5rem 0;
+}
+
+/* Keeps a little space under the typing box. */
+.chat-view::after {
+  content: '';
+  display: block;
+  height: 0.75rem;
+}
+
+/* On narrow screens, stack the list above the chat. */
+@media (max-width: 760px) {
+  .messenger {
+    grid-template-columns: 1fr;
+    grid-template-rows: 220px minmax(0, 1fr);
+    height: auto;
+  }
+
+  .conversation-panel {
+    border-right: none;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .chat-view {
+    min-height: 420px;
+  }
+}
+
+/* ---- Event invites ---- */
+
+.details-request {
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.details-past {
+  margin-top: 1rem;
+  font-style: italic;
+}
+
+.request-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0.25rem 0 0.5rem;
+}
+
+.request-count {
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.request-list,
+.picker-list {
+  max-height: 300px;
+  margin: 0 0 1rem;
+  padding: 0.25rem;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.request-label {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.request-label:hover {
+  background: var(--color-bg);
+}
+
+/* Bigger, easier-to-hit checkboxes. */
+.request-checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-accent);
+}
+
+.request-checkbox:disabled + .volunteer-avatar {
+  opacity: 0.5;
+}
+
+.request-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.request-name {
+  font-weight: 600;
+}
+
+.request-skills {
+  font-size: 0.8rem;
+  color: var(--color-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.request-status {
+  flex-shrink: 0;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.request-status-invited {
+  background: #fff4e6;
+  color: #d9480f;
+}
+
+.request-status-signed-up {
+  background: #ebfbee;
+  color: #2b8a3e;
+}
+
+.request-empty {
+  padding: 0.75rem;
+  color: var(--color-muted);
+}
+
+/* Event picker rows. */
+.picker-button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.6rem;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.picker-button:hover:not(:disabled) {
+  background: var(--color-bg);
+}
+
+.picker-button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.picker-button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+.picker-dot {
+  flex: 0 0 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.picker-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.picker-title {
+  font-weight: 600;
+}
+
+.picker-meta {
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+/* The + button and its menu in the chat box. */
+.chat-plus-wrap {
+  position: relative;
+  align-self: center;
+}
+
+.chat-plus {
+  width: 32px;
+  height: 32px;
+  margin-left: -0.6rem;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.chat-plus:hover,
+.chat-plus[aria-expanded='true'] {
+  background: #dde3ea;
+}
+
+.chat-plus:focus-visible {
+  outline: 2px solid var(--color-accent);
+}
+
+/* Pops up above the + button. */
+.chat-plus-menu {
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: -0.6rem;
+  z-index: 5;
+  min-width: 200px;
+  padding: 0.35rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 15%);
+}
+
+.chat-plus-menu button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chat-plus-menu button:hover,
+.chat-plus-menu button:focus-visible {
+  background: var(--color-bg);
+  outline: none;
+}
+
+/* The event card under an invite message. */
+.invite-card {
+  align-self: flex-end;
+  width: min(300px, 70%);
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface);
+}
+
+.invite-label {
+  margin: 0 0 0.2rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.invite-title {
+  margin: 0 0 0.2rem;
+  font-weight: 700;
+}
+
+.invite-meta {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.invite-accept {
+  width: 100%;
+  margin-top: 0.7rem;
+  padding: 0.45rem;
+  border: none;
+  border-radius: 8px;
+  background: var(--color-accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.invite-accept:hover {
+  background: #1864ab;
+}
+
+.invite-accept:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.invite-state {
+  margin: 0.6rem 0 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.invite-state-already {
+  color: #2b8a3e;
+}
+
+.invite-state-full,
+.invite-state-past {
+  color: var(--color-muted);
+}
+
+/* ---- Search boxes and skill filter (calendar and Request volunteers) ---- */
+
+.calendar-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding: 1.5rem 2rem 0;
+}
+
+.toolbar-search {
+  flex: 1 1 280px;
+  max-width: 480px;
+  font: inherit;
+  padding: 0.55rem 0.9rem 0.55rem 2.2rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  /* A little magnifying glass drawn with an inline SVG. */
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23616e7c' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E")
+    no-repeat 0.75rem center / 16px;
+}
+
+.toolbar-search:focus,
+.toolbar-filter select:focus {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -1px;
+}
+
+.toolbar-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.toolbar-filter select {
+  font: inherit;
+  font-weight: 400;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--color-text);
+}
+
+.search-summary {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.search-summary:empty {
+  display: none;
+}
+
+/* The toolbar now sits above the calendar, so trim the gap. */
+.calendar-toolbar + .app-layout {
+  padding-top: 1rem;
+}
+
+/* Search and skill filter row in the Request volunteers pop-up. */
+.request-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0.75rem 0 0.25rem;
+}
+
+.request-filters .toolbar-search {
+  flex: 1 1 200px;
+  max-width: none;
+}
+
+.request-status-fit {
+  background: #e7f1fb;
+  color: #1864ab;
+}
+
+/* "Select all" checkbox above the volunteer list. */
+.select-all-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-left: 0.55rem; /* Lines its box up with the boxes in the list. */
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.select-all-toggle:has(input:disabled) {
+  color: var(--color-muted);
+  cursor: default;
+}
+
+/*
+ * Stop fast clicks from highlighting text on things that act like buttons:
+ * the Select all checkbox label, the volunteer rows in Request volunteers,
+ * and the chat list. (Real text, like messages, can still be selected.)
+ */
+.select-all-toggle,
+.request-label,
+.conversation-button,
+.picker-button,
+.volunteer-card,
+.side-menu-link {
+  user-select: none;
+}
+
+/* ---- Leaderboard & Reports page ---- */
+
+.reports-page {
+  padding: 1.5rem 2rem 2rem;
+}
+
+.report-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.report-custom {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.toolbar-filter input[type='date'] {
+  font: inherit;
+  font-weight: 400;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.report-summary {
+  margin-top: 0.75rem;
+}
+
+/* The big numbers across the top. */
+.report-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.report-tile {
+  padding: 1rem 1.1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.report-tile-value {
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.report-tile-label {
+  margin: 0.15rem 0 0;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+/* Leaderboard on the left (two rows tall), charts on the right. */
+.report-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.report-card {
+  padding: 1.1rem 1.25rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.report-card h2 {
+  margin: 0 0 0.9rem;
+  font-size: 1.1rem;
+}
+
+.report-card-tall {
+  grid-row: span 2;
+}
+
+.report-card-wide {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 900px) {
+  .report-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .report-card-tall {
+    grid-row: auto;
+  }
+}
+
+.report-empty {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.leader-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.leader-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0;
+}
+
+.leader-row + .leader-row {
+  border-top: 1px solid var(--color-border);
+}
+
+.leader-rank {
+  flex: 0 0 2rem;
+  text-align: center;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--color-muted);
+}
+
+.leader-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.leader-name {
+  margin: 0 0 0.3rem;
+  font-weight: 600;
+}
+
+.leader-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-bg);
+  overflow: hidden;
+}
+
+.leader-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--color-accent);
+}
+
+.leader-stats {
+  flex-shrink: 0;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+/* Horizontal bar chart. */
+.bar-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr) 4rem;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+}
+
+.bar-track {
+  height: 14px;
+  border-radius: 4px;
+  background: var(--color-bg);
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 4px;
+}
+
+.bar-value {
+  text-align: right;
+  color: var(--color-muted);
+}
+
+/* Vertical column chart. */
+.column-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.6rem;
+  height: 200px;
+  overflow-x: auto;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1 0 52px;
+  height: 100%;
+}
+
+.column-track {
+  display: flex;
+  align-items: flex-end;
+  flex: 1;
+  width: 100%;
+  max-width: 44px;
+}
+
+.column-fill {
+  width: 100%;
+  min-height: 2px;
+  border-radius: 6px 6px 0 0;
+  background: var(--color-accent);
+}
+
+.column-value {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.column-label {
+  margin-top: 0.3rem;
+  font-size: 0.75rem;
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.report-table th,
+.report-table td {
+  padding: 0.55rem 0.6rem;
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.report-table th {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-muted);
+}
+
+.report-event-name {
+  font-weight: 600;
+}
+
+.report-spots {
+  font-weight: 700;
+  color: #d9480f;
+}
+
+/*
+ * Printing: only the report itself. The menu, buttons, filters, and other
+ * pages are hidden, and colors print even when "background graphics" is off.
+ */
+@media print {
+  body {
+    background: #fff;
+  }
+
+  .app-header {
+    padding: 0 0 0.5rem;
+    background: none;
+    color: #000;
+  }
+
+  .menu-button,
+  .header-actions,
+  .side-menu,
+  .menu-overlay,
+  .status,
+  .report-filters,
+  .report-error {
+    display: none !important;
+  }
+
+  .reports-page {
+    padding: 0;
+  }
+
+  .report-card,
+  .report-tile {
+    break-inside: avoid;
+  }
+
+  .bar-fill,
+  .column-fill,
+  .leader-bar-fill {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+
+/* ---- Dashboard ---- */
+
+.dashboard-page {
+  padding: 1.5rem 2rem 2.5rem;
+}
+
+/* One column of big panels that scrolls down the page. */
+.dash-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.dash-panel {
+  padding: 1.75rem 2rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+}
+
+.dash-panel h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.4rem;
+}
+
+.dash-panel-sub {
+  margin: 0 0 1.25rem;
+  color: var(--color-muted);
+}
+
+/* The VManage welcome banner. */
+.dash-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 2.5rem 2.5rem;
+  border: none;
+  color: #fff;
+  background: linear-gradient(135deg, #1864ab 0%, #1971c2 45%, #7048e8 100%);
+}
+
+.dash-kicker {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.dash-panel .dash-brand {
+  margin: 0.1rem 0 0.4rem;
+  font-size: 3.4rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.dash-tagline {
+  margin: 0 0 1.25rem;
+  max-width: 28rem;
+  font-size: 1.1rem;
+  opacity: 0.95;
+}
+
+.dash-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.dash-hero-button {
+  padding: 0.6rem 1.2rem;
+  border-radius: 999px;
+  background: #fff;
+  color: #1864ab;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.dash-hero-button-ghost {
+  background: transparent;
+  color: #fff;
+  border: 1px solid rgb(255 255 255 / 70%);
+}
+
+.dash-hero-button:hover {
+  opacity: 0.9;
+}
+
+.dash-hero-button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.dash-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(120px, 1fr));
+  gap: 0.75rem;
+}
+
+.dash-stat {
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 14%);
+}
+
+.dash-stat-value {
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 800;
+}
+
+.dash-stat-label {
+  margin: 0;
+  font-size: 0.85rem;
+  opacity: 0.9;
+}
+
+/* Wrap-up cards for finished events. */
+.dash-wrapup {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.wrap-card {
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--color-border);
+  border-left: 4px solid #f08c00;
+  border-radius: 12px;
+  background: #fffdf8;
+}
+
+.wrap-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.wrap-title-block {
+  flex: 1;
+}
+
+.wrap-title {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.wrap-meta {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.wrap-help {
+  margin: 0.75rem 0 0.5rem;
+  font-size: 0.9rem;
+}
+
+.wrap-rows {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.wrap-row + .wrap-row {
+  border-top: 1px solid var(--color-border);
+}
+
+.wrap-label {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.45rem 0;
+}
+
+.wrap-name {
+  flex: 1;
+  font-weight: 600;
+}
+
+.wrap-hours {
+  width: 5rem;
+  font: inherit;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  text-align: right;
+}
+
+.wrap-hours:focus {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -1px;
+}
+
+.wrap-hours[aria-invalid='true'] {
+  border-color: #e03131;
+}
+
+.wrap-unit {
+  width: 1.8rem;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.wrap-error {
+  display: block;
+  padding-left: 3rem;
+}
+
+.wrap-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.wrap-add {
+  border-style: dashed;
+}
+
+.button-primary:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Upcoming events list. */
+.dash-upcoming,
+.dash-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.dash-event,
+.dash-message {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem;
+  border-radius: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.dash-event:hover,
+.dash-message:hover {
+  background: var(--color-bg);
+}
+
+.dash-event:focus-visible,
+.dash-message:focus-visible,
+.dash-more:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* A small "page torn from a calendar" date block. */
+.dash-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 0 0 56px;
+  padding: 0.3rem 0;
+  border: 1px solid var(--color-border);
+  border-top-width: 5px;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.dash-date-month {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.dash-date-day {
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.dash-event-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.dash-event-title {
+  margin: 0;
+  font-weight: 700;
+}
+
+.dash-fill {
+  flex: 0 0 150px;
+}
+
+.dash-fill-text {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+.dash-more {
+  align-self: flex-start;
+  margin-top: 0.4rem;
+  color: var(--color-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.dash-more:hover {
+  text-decoration: underline;
+}
+
+.dash-unread {
+  margin: 0 0 0.25rem;
+  font-size: 1.1rem;
+}
+
+.dash-unread-count {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: var(--color-accent);
+}
+
+.dash-message .conversation-text {
+  flex: 1;
+}
+
+@media (max-width: 640px) {
+  .dashboard-page {
+    padding: 1rem;
+  }
+
+  .dash-panel {
+    padding: 1.25rem;
+  }
+
+  .dash-fill {
+    display: none;
+  }
+}

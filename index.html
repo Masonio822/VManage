@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VManage</title>
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="header-title">
+        <!-- Opens the slide-out menu. The three lines are drawn in CSS. -->
+        <button
+          id="menu-button"
+          type="button"
+          class="menu-button"
+          aria-label="Menu"
+          aria-controls="side-menu"
+          aria-expanded="false"
+        >
+          <span></span><span></span><span></span>
+        </button>
+        <div>
+          <!-- Filled in for each page by src/ui/navigation.ts. -->
+          <h1 id="page-title">VManage</h1>
+          <p id="page-tagline" class="tagline">
+            Plan service events and keep track of who's helping.
+          </p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- data-show-on: only shown on that page (see src/ui/navigation.ts). -->
+        <button
+          id="add-event-button"
+          type="button"
+          class="button button-light"
+          data-show-on="calendar"
+        >
+          + Add event
+        </button>
+        <button
+          id="add-volunteer-button"
+          type="button"
+          class="button button-light"
+          data-show-on="volunteers"
+        >
+          + Add volunteer
+        </button>
+        <button
+          id="print-report-button"
+          type="button"
+          class="button button-light"
+          data-show-on="reports"
+        >
+          Print report
+        </button>
+        <button id="export-button" type="button" class="button" data-show-on="calendar">
+          Export calendar
+        </button>
+        <button id="import-button" type="button" class="button" data-show-on="calendar">
+          Import calendar
+        </button>
+        <!-- Hidden file picker. The Import button opens it (see src/ui/backupControls.ts). -->
+        <input id="import-file" type="file" accept=".ics,text/calendar" hidden />
+      </div>
+    </header>
+
+    <!-- Short messages like "Calendar exported." show up here. -->
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+
+    <!-- Slide-out menu. Run by src/ui/navigation.ts. -->
+    <div id="menu-overlay" class="menu-overlay"></div>
+    <nav id="side-menu" class="side-menu" aria-label="Main menu">
+      <p class="side-menu-title">VManage</p>
+      <a href="#dashboard" class="side-menu-link" data-page-link="dashboard">Dashboard</a>
+      <a href="#calendar" class="side-menu-link" data-page-link="calendar">Calendar</a>
+      <a href="#volunteers" class="side-menu-link" data-page-link="volunteers">Volunteers</a>
+      <a href="#messages" class="side-menu-link" data-page-link="messages">
+        Messages
+        <!-- Unread count, filled in by main.ts. Hidden when it's zero. -->
+        <span id="unread-badge" class="menu-badge" hidden></span>
+      </a>
+      <a href="#reports" class="side-menu-link" data-page-link="reports"
+        >Leaderboard &amp; Reports</a
+      >
+    </nav>
+
+    <main>
+      <!-- Dashboard page (the default). Run by src/ui/dashboardPage.ts. -->
+      <section data-page="dashboard" class="dashboard-page" aria-label="Dashboard" hidden>
+        <div class="dash-list">
+          <section class="dash-panel dash-hero" aria-labelledby="dash-brand">
+            <div class="dash-hero-text">
+              <p class="dash-kicker">Welcome to</p>
+              <h2 id="dash-brand" class="dash-brand">VManage</h2>
+              <p class="dash-tagline">
+                Recruit, organize, and thank your volunteers, all in one place.
+              </p>
+              <div class="dash-hero-actions">
+                <a href="#calendar" class="dash-hero-button">Open calendar</a>
+                <a href="#volunteers" class="dash-hero-button dash-hero-button-ghost">
+                  See volunteers
+                </a>
+              </div>
+            </div>
+            <div id="dash-stats" class="dash-stats"></div>
+          </section>
+
+          <section class="dash-panel" aria-labelledby="dash-wrapup-title">
+            <h2 id="dash-wrapup-title">Events to wrap up</h2>
+            <p class="dash-panel-sub">
+              These events are over. Log everyone's hours, then mark each one complete.
+            </p>
+            <div id="dash-wrapup" class="dash-wrapup"></div>
+          </section>
+
+          <section class="dash-panel" aria-labelledby="dash-upcoming-title">
+            <h2 id="dash-upcoming-title">Upcoming events</h2>
+            <div id="dash-upcoming" class="dash-upcoming"></div>
+          </section>
+
+          <section class="dash-panel" aria-labelledby="dash-messages-title">
+            <h2 id="dash-messages-title">New messages</h2>
+            <div id="dash-messages" class="dash-messages"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- Calendar page -->
+      <section data-page="calendar" aria-label="Calendar">
+        <!-- Event search bar. Wired up in src/main.ts. -->
+        <div class="calendar-toolbar" role="search">
+          <input
+            id="event-search"
+            class="toolbar-search"
+            type="search"
+            placeholder="Search events by name, place, or details"
+            aria-label="Search events"
+            autocomplete="off"
+          />
+          <p id="search-summary" class="search-summary" aria-live="polite"></p>
+        </div>
+
+        <div class="app-layout">
+          <!-- FullCalendar draws itself inside this element. -->
+          <section id="calendar" class="calendar-panel" aria-label="Event calendar"></section>
+
+          <!-- Filled in by src/ui/eventDetails.ts when an event is clicked. -->
+          <aside id="event-details" class="details-panel" aria-live="polite">
+            <p class="details-empty">Click an event to see its details.</p>
+          </aside>
+        </div>
+
+        <p class="hint">
+          Tip: click a day (or drag across times in Week view) to add an event there. Drag an event
+          to move it.
+        </p>
+      </section>
+
+      <!-- Volunteers page. Cards are drawn by src/ui/volunteerCards.ts. -->
+      <section data-page="volunteers" class="volunteers-page" aria-label="Volunteers" hidden>
+        <!-- The page name is in the header, so this just shows the count. -->
+        <p id="volunteer-count" class="page-subtitle"></p>
+        <div id="volunteer-cards" class="volunteer-grid"></div>
+      </section>
+      <!-- Messages page. Run by src/ui/messagesPage.ts. -->
+      <section data-page="messages" class="messages-page" aria-label="Messages" hidden>
+        <div class="messenger">
+          <aside class="conversation-panel" aria-label="Conversations">
+            <div class="conversation-search">
+              <input
+                id="conversation-search"
+                type="search"
+                placeholder="Search volunteers"
+                aria-label="Search volunteers"
+                autocomplete="off"
+              />
+            </div>
+            <ul id="conversation-list" class="conversation-list"></ul>
+          </aside>
+
+          <section class="chat-panel">
+            <!-- Shown until a conversation is picked. -->
+            <div id="chat-empty" class="chat-empty">
+              <div class="chat-empty-icon" aria-hidden="true">&#128172;</div>
+              <p class="chat-empty-title">Your messages</p>
+              <p class="chat-empty-text">Pick a volunteer on the left to see your conversation.</p>
+            </div>
+
+            <div id="chat-view" class="chat-view" hidden>
+              <header id="chat-header" class="chat-header"></header>
+              <div id="chat-thread" class="chat-thread" role="log" aria-label="Messages"></div>
+              <form id="chat-form" class="chat-composer" novalidate>
+                <!-- The + button and its little menu (like Discord's). -->
+                <div class="chat-plus-wrap">
+                  <button
+                    id="chat-plus"
+                    type="button"
+                    class="chat-plus"
+                    aria-label="More options"
+                    aria-haspopup="menu"
+                    aria-expanded="false"
+                    aria-controls="chat-plus-menu"
+                  >
+                    +
+                  </button>
+                  <div id="chat-plus-menu" class="chat-plus-menu" role="menu" hidden>
+                    <button type="button" role="menuitem" data-action="invite">
+                      <span aria-hidden="true">&#128197;</span> Invite to an event
+                    </button>
+                  </div>
+                </div>
+                <textarea
+                  id="chat-input"
+                  rows="1"
+                  placeholder="Message..."
+                  aria-label="Message"
+                  maxlength="2000"
+                ></textarea>
+                <button type="submit" class="chat-send">Send</button>
+              </form>
+              <p id="chat-error" class="field-error chat-error" role="alert"></p>
+            </div>
+          </section>
+        </div>
+      </section>
+      <!-- Leaderboard & Reports page. Run by src/ui/reportsPage.ts. -->
+      <section data-page="reports" class="reports-page" aria-label="Leaderboard and reports" hidden>
+        <div class="report-filters" role="group" aria-label="Report filters">
+          <label class="toolbar-filter">
+            <span>Dates</span>
+            <select id="report-range">
+              <option value="all">All time</option>
+              <option value="month">This month</option>
+              <option value="30">Last 30 days</option>
+              <option value="90">Last 90 days</option>
+              <option value="year">This year</option>
+              <option value="custom">Custom range</option>
+            </select>
+          </label>
+          <span id="report-custom" class="report-custom" hidden>
+            <label class="toolbar-filter">
+              <span>From</span>
+              <input id="report-from" type="date" />
+            </label>
+            <label class="toolbar-filter">
+              <span>To</span>
+              <input id="report-to" type="date" />
+            </label>
+          </span>
+          <label class="toolbar-filter">
+            <span>Category</span>
+            <select id="report-category">
+              <option value="">All categories</option>
+            </select>
+          </label>
+          <label class="toolbar-filter">
+            <span>Rank by</span>
+            <select id="report-metric">
+              <option value="hours">Hours</option>
+              <option value="events">Events</option>
+            </select>
+          </label>
+        </div>
+        <p id="report-error" class="field-error" role="alert"></p>
+        <p id="report-summary" class="page-subtitle report-summary"></p>
+
+        <div id="report-tiles" class="report-tiles"></div>
+
+        <div class="report-grid">
+          <section class="report-card report-card-tall" aria-labelledby="leaderboard-title">
+            <h2 id="leaderboard-title">Leaderboard</h2>
+            <ol id="report-leaderboard" class="leader-list"></ol>
+          </section>
+          <section class="report-card" aria-labelledby="category-title">
+            <h2 id="category-title">Hours by category</h2>
+            <div id="report-categories" class="bar-chart"></div>
+          </section>
+          <section class="report-card" aria-labelledby="month-title">
+            <h2 id="month-title">Hours by month</h2>
+            <div id="report-months" class="column-chart"></div>
+          </section>
+          <section class="report-card report-card-wide" aria-labelledby="open-title">
+            <h2 id="open-title">Upcoming events that need volunteers</h2>
+            <div id="report-open"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <!-- "Request volunteers" pop-up. Run by src/ui/requestVolunteersDialog.ts. -->
+    <dialog id="request-dialog" class="form-dialog request-dialog" aria-labelledby="request-title">
+      <form id="request-form" novalidate>
+        <h2 id="request-title">Request volunteers</h2>
+        <p id="request-event" class="page-subtitle"></p>
+        <!-- Narrow down the list. Ticked people stay ticked even when hidden. -->
+        <div class="request-filters">
+          <input
+            id="request-search"
+            class="toolbar-search"
+            type="search"
+            placeholder="Search by name, email, or skill"
+            aria-label="Search volunteers"
+            autocomplete="off"
+          />
+          <label class="toolbar-filter">
+            <span>Skill</span>
+            <select id="request-skill">
+              <option value="">All skills</option>
+            </select>
+          </label>
+        </div>
+        <div class="request-toolbar">
+          <!-- Ticks or unticks everyone shown. Its label switches between
+               "Select all" and "Unselect all" (see requestVolunteersDialog.ts). -->
+          <label class="select-all-toggle" title="Skips anyone who already has an invite">
+            <input id="request-select-all" type="checkbox" class="request-checkbox" />
+            <span id="request-select-all-label">Select all</span>
+          </label>
+          <span id="request-count" class="request-count">0 selected</span>
+        </div>
+        <ul id="request-list" class="request-list" aria-label="Volunteers"></ul>
+        <label class="field">
+          <span>Personal note <em>(optional, replaces the standard invite text)</em></span>
+          <textarea id="request-note" rows="2" maxlength="600"></textarea>
+        </label>
+        <p id="request-error" class="field-error" role="alert"></p>
+        <div class="dialog-actions">
+          <button type="button" class="button-secondary" data-action="cancel">Cancel</button>
+          <button id="request-submit" type="submit" class="button-primary">Send invites</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- "Add people who helped" pop-up, from the Dashboard's wrap-up cards.
+         Run by src/ui/helperPickerDialog.ts. -->
+    <dialog id="helper-dialog" class="form-dialog request-dialog" aria-labelledby="helper-title">
+      <form id="helper-form" novalidate>
+        <h2 id="helper-title">Add people who helped</h2>
+        <p class="page-subtitle">Pick everyone who came without signing up.</p>
+        <div class="request-filters">
+          <input
+            id="helper-search"
+            class="toolbar-search"
+            type="search"
+            placeholder="Search by name, email, or skill"
+            aria-label="Search volunteers"
+            autocomplete="off"
+          />
+          <button id="helper-new" type="button" class="button-secondary">+ New volunteer</button>
+        </div>
+        <div class="request-toolbar">
+          <span id="helper-count" class="request-count">0 selected</span>
+        </div>
+        <ul id="helper-list" class="request-list" aria-label="Volunteers"></ul>
+        <div class="dialog-actions">
+          <button type="button" class="button-secondary" data-action="cancel">Cancel</button>
+          <button id="helper-submit" type="submit" class="button-primary">Add</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- "Invite to an event" pop-up, opened from the + menu in a chat. -->
+    <dialog id="event-picker-dialog" class="form-dialog" aria-labelledby="event-picker-title">
+      <h2 id="event-picker-title">Invite to an event</h2>
+      <p id="event-picker-subtitle" class="page-subtitle"></p>
+      <ul id="event-picker-list" class="picker-list"></ul>
+      <div class="dialog-actions">
+        <button type="button" class="button-secondary" data-action="close">Cancel</button>
+      </div>
+    </dialog>
+
+    <!-- "Are you sure?" pop-up. Run by src/ui/confirmDialog.ts. -->
+    <dialog
+      id="confirm-dialog"
+      class="form-dialog confirm-dialog"
+      aria-labelledby="confirm-title"
+      aria-describedby="confirm-message"
+    >
+      <h2 id="confirm-title" data-confirm-title>Are you sure?</h2>
+      <p id="confirm-message" class="confirm-message" data-confirm-message></p>
+      <!-- method="dialog" makes each button close the dialog and report its value. -->
+      <form method="dialog" class="dialog-actions">
+        <button type="submit" value="cancel" class="button-secondary">Cancel</button>
+        <button type="submit" value="confirm" class="button-primary">OK</button>
+      </form>
+    </dialog>
+
+    <!-- Volunteer details pop-up. Filled in by src/ui/volunteerDetails.ts. -->
+    <dialog
+      id="volunteer-details-dialog"
+      class="form-dialog volunteer-details-dialog"
+      aria-labelledby="volunteer-details-name"
+    >
+      <!-- Edit (pencil), delete (trash), and close (X) buttons in the top corner. -->
+      <div class="dialog-corner-actions">
+        <button
+          type="button"
+          class="dialog-icon-button"
+          data-action="edit"
+          aria-label="Edit volunteer"
+          title="Edit volunteer"
+        >
+          &#9998;
+        </button>
+        <button
+          type="button"
+          class="dialog-icon-button dialog-delete"
+          data-action="delete"
+          aria-label="Delete volunteer"
+          title="Delete volunteer"
+        >
+          <!-- Trash can icon. It uses currentColor, so CSS decides the color. -->
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path
+              d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="dialog-icon-button dialog-close"
+          data-action="close"
+          aria-label="Close"
+          title="Close"
+        >
+          &times;
+        </button>
+      </div>
+      <div id="volunteer-details-content"></div>
+    </dialog>
+
+    <!-- Pop-up form for adding volunteers. Run by src/ui/volunteerForm.ts. -->
+    <dialog id="volunteer-dialog" class="form-dialog" aria-labelledby="volunteer-dialog-title">
+      <form id="volunteer-form" novalidate>
+        <h2 id="volunteer-dialog-title">Add volunteer</h2>
+
+        <label class="field">
+          <span>Full name</span>
+          <input name="name" type="text" maxlength="60" autocomplete="off" required />
+          <small class="field-error" data-error-for="name"></small>
+        </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Email</span>
+            <input name="email" type="email" autocomplete="off" required />
+            <small class="field-error" data-error-for="email"></small>
+          </label>
+          <label class="field">
+            <span>Phone <em>(optional)</em></span>
+            <input name="phone" type="tel" autocomplete="off" />
+            <small class="field-error" data-error-for="phone"></small>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Skills <em>(optional, separate with commas)</em></span>
+          <input
+            name="skills"
+            type="text"
+            autocomplete="off"
+            placeholder="Cooking, Tutoring, First aid"
+          />
+          <small class="field-error" data-error-for="skills"></small>
+        </label>
+
+        <p class="field-error" data-error-for="form" role="alert"></p>
+
+        <div class="dialog-actions">
+          <button type="button" class="button-secondary" data-action="cancel">Cancel</button>
+          <button id="volunteer-submit" type="submit" class="button-primary">Add volunteer</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Pop-up form for adding and editing events. Run by src/ui/eventForm.ts. -->
+    <dialog id="event-dialog" class="form-dialog" aria-labelledby="event-dialog-title">
+      <form id="event-form" novalidate>
+        <h2 id="event-dialog-title">Add event</h2>
+
+        <label class="field">
+          <span>Event name</span>
+          <input name="title" type="text" maxlength="80" autocomplete="off" required />
+          <small class="field-error" data-error-for="title"></small>
+        </label>
+
+        <label class="field">
+          <span>Category</span>
+          <!-- Options are filled in from the code so they always match the app's categories. -->
+          <select name="category"></select>
+          <small class="field-error" data-error-for="category"></small>
+        </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Starts</span>
+            <input name="start" type="datetime-local" required />
+            <small class="field-error" data-error-for="start"></small>
+          </label>
+          <label class="field">
+            <span>Ends</span>
+            <input name="end" type="datetime-local" required />
+            <small class="field-error" data-error-for="end"></small>
+          </label>
+        </div>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Location <em>(optional)</em></span>
+            <input name="location" type="text" autocomplete="off" />
+            <small class="field-error" data-error-for="location"></small>
+          </label>
+          <label class="field field-small">
+            <span>Volunteers needed</span>
+            <input name="capacity" type="number" min="1" step="1" inputmode="numeric" required />
+            <small class="field-error" data-error-for="capacity"></small>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Skills needed <em>(optional, separate with commas)</em></span>
+          <input
+            name="skills"
+            type="text"
+            autocomplete="off"
+            placeholder="Cooking, Heavy lifting, First aid"
+          />
+          <small class="field-error" data-error-for="skills"></small>
+        </label>
+
+        <label class="field">
+          <span>Description <em>(optional)</em></span>
+          <textarea name="description" rows="3"></textarea>
+          <small class="field-error" data-error-for="description"></small>
+        </label>
+
+        <p class="field-error" data-error-for="form" role="alert"></p>
+
+        <div class="dialog-actions">
+          <button type="button" class="button-secondary" data-action="cancel">Cancel</button>
+          <button type="submit" class="button-primary">Save event</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
